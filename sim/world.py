@@ -2,6 +2,8 @@ import random
 from dataclasses import dataclass
 from enum import Enum
 
+from config import RESOURCES
+
 
 class Terrain(Enum):
     GRASS = "grass"
@@ -120,7 +122,10 @@ class World:
         self.resources.append(resource)
 
     def populate(
-        self, water_patches: int = 3, berry_count: int = 7, tree_count: int = 12
+        self,
+        water_patches: int = 3,
+        berry_count: int = RESOURCES["berry"]["count"],
+        tree_count: int = RESOURCES["berry"]["count"],
     ) -> None:
         # add water patches
         for _ in range(water_patches):
@@ -133,16 +138,16 @@ class World:
         self.spawn_resources(
             kind=ResourceKind.BERRY,
             count=berry_count,
-            amount=5,
-            max_amount=10,
-            regen_interval=15,
+            amount=RESOURCES["berry"]["amount"],
+            max_amount=RESOURCES["berry"]["max_amount"],
+            regen_interval=RESOURCES["berry"]["regen_interval"],
         )
         self.spawn_resources(
             kind=ResourceKind.TREE,
             count=tree_count,
-            amount=7,
-            max_amount=14,
-            regen_interval=30,
+            amount=RESOURCES["tree"]["amount"],
+            max_amount=RESOURCES["tree"]["max_amount"],
+            regen_interval=RESOURCES["tree"]["regen_interval"],
         )
 
     def spawn_resources(
