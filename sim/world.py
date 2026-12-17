@@ -107,6 +107,9 @@ class World:
             raise IndexError(f"Tile({x}, {y}) is not within the world borders")
         return self.grid[y][x]
 
+    def is_walkable(self, x: int, y: int) -> bool:
+        return self.in_bounds(x, y) and self.get_tile(x, y).is_walkable
+
     def add_resource(self, resource: Resource) -> None:
         tile = self.get_tile(resource.x, resource.y)
         if tile.resource is not None:
@@ -170,6 +173,25 @@ class World:
             if tile.terrain == Terrain.GRASS and tile.resource is None:
                 self.add_resource(resource)
                 resource_placed += 1
+
+    def find_closest_resource(
+        self, kind: ResourceKind, origin: tuple[int, int]
+    ) -> Resource:
+        ox, oy = origin
+        candidates: list[Resource] = []
+        for res in self.resources:
+            if res.kind == kind and not res.is_depleted:
+                candidates.append(res)
+        return min(candidates, key=lambda t: abs(t.x - ox) + abs(t.y - oy))
+
+    def get_walkable_neighbors(self, origin: tuple[int, int]) -> list[tuple[int, int]]:
+        ox, oy = origin
+        neighbors: list[tuple[int, int]] = []
+        for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+            nx, ny = ox + dx, oy + dy
+            if self.is_walkable(nx, ny):
+                neighbors.append((nx, ny))
+        return neighbors
 
     def tick(self) -> None:
         for resource in self.resources:
