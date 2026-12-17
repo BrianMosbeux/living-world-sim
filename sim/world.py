@@ -1,3 +1,4 @@
+import random
 from dataclasses import dataclass
 from enum import Enum
 
@@ -7,18 +8,51 @@ class Terrain(Enum):
     STEPPE = "steppe"
     FOREST = "forest"
     DESERT = "desert"
-    MONTAIN = "montain"
+    MOUNTAIN = "mountain"
     WATER = "water"
+
+
+class ResourceKind(Enum):
+    BERRY = "berry"
+    TREE = "tree"
+    STONE = "stone"
+    FISH = "fish"
 
 
 @dataclass
 class Resource:
-    kind: str
-    x = int
-    y = int
-    amount = int
-    max_amount = int
-    regen_rate = int
+    kind: ResourceKind
+    x: int
+    y: int
+    amount: int
+    max_amount: int
+    regen_interval: int  # ticks needed to regen 1 resource amount
+    ticks_since_regen: int = 0
+
+    @property
+    def pos(self) -> tuple[int, int]:
+        return (self.x, self.y)
+
+    @property
+    def is_depleted(self) -> bool:
+        return self.amount <= 0
+
+    def tick(self) -> None:
+        if self.amount >= self.max_amount:
+            self.ticks_since_regen = 0
+            return
+        self.ticks_since_regen += 1
+        if self.ticks_since_regen >= self.regen_interval:
+            self.amount += 1
+            self.ticks_since_regen = 0
+
+    def harvest(self, quantity: int = 1) -> int:
+        taken = min(self.amount, quantity)
+        self.amount -= taken
+        return taken
+
+    def __repr__(self) -> str:
+        return f"Resource({self.kind.value}, {self.amount}, {self.ticks_since_regen})"
 
 
 @dataclass
@@ -29,5 +63,114 @@ class Tile:
     resource: Resource | None = None
 
     @property
-    def is_walkable(self):
+    def is_walkable(self) -> bool:
         return self.terrain != Terrain.WATER
+
+    def __repr__(self) -> str:
+        if self.resource and not self.resource.is_depleted:
+            match self.resource.kind:
+                case ResourceKind.BERRY:
+                    return f"b "
+                case ResourceKind.TREE:
+                    return "t "
+                case _:
+                    raise ValueError(
+                        f"No representation available for resource type {self.resource.kind}"
+                    )
+
+        match self.terrain:
+            case Terrain.WATER:
+                return "~ "
+            case Terrain.GRASS:
+                return ". "
+            case _:
+                raise ValueError(
+                    f"No representation available for terrain type {self.terrain}"
+                )
+
+
+class World:
+    def __init__(self, width: int, height: int, seed: int | None = None) -> None:
+        self.width = width
+        self.height = height
+        self.grid: list[list[Tile]] = [
+            [Tile(x, y) for x in range(width)] for y in range(height)
+        ]
+        self.resources: list[Resource] = []
+        self.rng = random.Random(seed)
+
+    def in_bounds(self, x, y) -> bool:
+        return 0 <= x < self.width and 0 <= y < self.height
+
+    def get_tile(self, x, y) -> Tile:
+        if not self.in_bounds(x, y):
+            raise IndexError(f"Tile({x}, {y}) is not within the world borders")
+        return self.grid[y][x]
+
+    def add_resource(self, resource: Resource) -> None:
+        tile = self.get_tile(resource.x, resource.y)
+        if tile.resource is not None:
+            raise ValueError(
+                f"tile in {resource.pos} already contains {tile.resource.kind}"
+            )
+        tile.resource = resource
+        self.resources.append(resource)
+
+    def populate(
+        self, water_patches: int = 3, berry_count: int = 7, tree_count: int = 12
+    ) -> None:
+        # add water patches
+        for _ in range(water_patches):
+            cx = self.rng.randrange(self.width)
+            cy = self.rng.randrange(self.height)
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    if self.in_bounds(cx + dx, cy + dy):
+                        self.get_tile(cx + dx, cy + dy).terrain = Terrain.WATER
+        self.spawn_resources(
+            kind=ResourceKind.BERRY,
+            count=berry_count,
+            amount=5,
+            max_amount=10,
+            regen_interval=15,
+        )
+        self.spawn_resources(
+            kind=ResourceKind.TREE,
+            count=tree_count,
+            amount=7,
+            max_amount=14,
+            regen_interval=30,
+        )
+
+    def spawn_resources(
+        self,
+        kind: ResourceKind,
+        count: int,
+        amount: int,
+        max_amount: int,
+        regen_interval: int,
+    ) -> None:
+        resource_placed = 0
+        placement_attempt = 0
+        max_attempt = count * 10
+
+        while resource_placed < count and placement_attempt < max_attempt:
+            placement_attempt += 1
+            x = self.rng.randrange(self.width)
+            y = self.rng.randrange(self.height)
+            tile = self.get_tile(x, y)
+            resource = Resource(
+                kind,
+                x,
+                y,
+                amount=amount,
+                max_amount=max_amount,
+                regen_interval=regen_interval,
+            )
+            if tile.terrain == Terrain.GRASS and tile.resource is None:
+                self.add_resource(resource)
+                resource_placed += 1
+
+    def tick(self) -> None:
+        for resource in self.resources:
+            resource.tick()
