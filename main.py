@@ -1,24 +1,41 @@
 import os
 from time import sleep
 
+from config import WORLD_HEIGHT, WORLD_WIDTH
+from sim.agent import Agent
 from sim.world import World
 
 
 def main():
-    world = World(20, 20)
+    world = World(WORLD_WIDTH, WORLD_HEIGHT)
     world.populate()
+    agents = [Agent(10, 10)]
+    ticks_count = 0
     try:
         while True:
             os.system("clear")
-            for row in world.grid:
-                print("".join([str(tile) for tile in row]))
-            print("==" * 20)
-            print(world.resources)
-            print("==" * 20)
-            for resource in world.resources:
-                resource.harvest()
+            agent_positions = {agent.pos: "@ " for agent in agents}
+            for y, row in enumerate(world.grid):
+                line = "".join(
+                    agent_positions.get((x, y), str(tile)) for x, tile in enumerate(row)
+                )
+                print(line)
+            # for row in world.grid:
+            #     print("".join([str(tile) for tile in row]))
+            print("==" * WORLD_WIDTH)
+            print(
+                f"Tick: {ticks_count} | "
+                f"Pos: {agents[0].pos} | "
+                f"State: {agents[0].state.value} | "
+                f"Hunger: {agents[0].hunger}"
+            )
+            print("==" * WORLD_WIDTH)
+            print(agents[0].path)
             world.tick()
-            sleep(1)
+            for agent in agents:
+                agent.tick(world, ticks_count)
+            ticks_count += 1
+            sleep(0.5)
     except KeyboardInterrupt:
         print("\nSimulation Stopped")
 
