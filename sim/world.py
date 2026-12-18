@@ -2,7 +2,7 @@ import random
 from dataclasses import dataclass
 from enum import Enum
 
-from config import RESOURCES
+from config import RESOURCE_MOVE_PENALTY, RESOURCES, TERRAIN_MOVE_TICKS
 
 
 class Terrain(Enum):
@@ -68,11 +68,18 @@ class Tile:
     def is_walkable(self) -> bool:
         return self.terrain != Terrain.WATER
 
+    @property
+    def move_cost(self) -> int:
+        cost = TERRAIN_MOVE_TICKS.get(self.terrain.value, 1)
+        if self.resource and not self.resource.is_depleted:
+            cost += RESOURCE_MOVE_PENALTY.get(self.resource.kind.value, 0)
+        return cost
+
     def __repr__(self) -> str:
         if self.resource and not self.resource.is_depleted:
             match self.resource.kind:
                 case ResourceKind.BERRY:
-                    return f"b "
+                    return "b "
                 case ResourceKind.TREE:
                     return "t "
                 case _:
@@ -125,7 +132,7 @@ class World:
         self,
         water_patches: int = 3,
         berry_count: int = RESOURCES["berry"]["count"],
-        tree_count: int = RESOURCES["berry"]["count"],
+        tree_count: int = RESOURCES["tree"]["count"],
     ) -> None:
         # add water patches
         for _ in range(water_patches):
@@ -181,12 +188,14 @@ class World:
 
     def find_closest_resource(
         self, kind: ResourceKind, origin: tuple[int, int]
-    ) -> Resource:
+    ) -> Resource | None:
         ox, oy = origin
         candidates: list[Resource] = []
         for res in self.resources:
             if res.kind == kind and not res.is_depleted:
                 candidates.append(res)
+        if not candidates:
+            return None
         return min(candidates, key=lambda t: abs(t.x - ox) + abs(t.y - oy))
 
     def get_walkable_neighbors(self, origin: tuple[int, int]) -> list[tuple[int, int]]:
@@ -197,6 +206,9 @@ class World:
             if self.is_walkable(nx, ny):
                 neighbors.append((nx, ny))
         return neighbors
+
+    def get_cost(self, from_pos: tuple[int, int], to_pos: tuple[int, int]) -> int:
+        return self.get_tile(*to_pos).move_cost
 
     def tick(self) -> None:
         for resource in self.resources:

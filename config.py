@@ -1,13 +1,7 @@
-WORLD_WIDTH = 20
-WORLD_HEIGHT = 20
+WORLD_WIDTH: int = 20
+WORLD_HEIGHT: int = 20
 
-REGEN_INTERVAL = {
-    "berry": 25,
-    "tree": 50,
-    "fish": 25,
-}
-
-RESOURCES = {
+RESOURCES: dict[str, dict[str, int]] = {
     "berry": {
         "count": 7,  # starting number of berry bushes on the map
         "amount": 5,  # number of berries per berry bush
@@ -15,4 +9,18 @@ RESOURCES = {
         "regen_interval": 25,  # number of tick before number of berries in bush increases by 1
     },
     "tree": {"count": 14, "amount": 7, "max_amount": 14, "regen_interval": 50},
+}
+
+TERRAIN_MOVE_TICKS: dict[str, int] = {
+    "grass": 1,
+    "steppe": 1,
+    "forest": 2,
+    "desert": 2,
+    "mountain": 4,
+    "water": 6,
+}
+
+RESOURCE_MOVE_PENALTY: dict[str, int] = {
+    "berry": 1,
+    "tree": 1,
 }
