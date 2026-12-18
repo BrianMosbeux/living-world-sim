@@ -198,11 +198,11 @@ class World:
             return None
         return min(candidates, key=lambda t: abs(t.x - ox) + abs(t.y - oy))
 
-    def get_walkable_neighbors(self, origin: tuple[int, int]) -> list[tuple[int, int]]:
-        ox, oy = origin
+    def get_walkable_neighbors(self, center: tuple[int, int]) -> list[tuple[int, int]]:
+        cx, cy = center
         neighbors: list[tuple[int, int]] = []
         for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
-            nx, ny = ox + dx, oy + dy
+            nx, ny = cx + dx, cy + dy
             if self.is_walkable(nx, ny):
                 neighbors.append((nx, ny))
         return neighbors
