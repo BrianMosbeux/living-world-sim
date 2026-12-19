@@ -1,4 +1,5 @@
 import os
+import random
 from time import sleep
 
 from config import WORLD_HEIGHT, WORLD_WIDTH
@@ -9,7 +10,14 @@ from sim.world import World
 def main():
     world = World(WORLD_WIDTH, WORLD_HEIGHT)
     world.populate()
-    agents = [Agent(10, 10)]
+    rng = random.Random()
+    agents = []
+    while True:
+        agent_x = rng.randrange(WORLD_WIDTH)
+        agent_y = rng.randrange(WORLD_HEIGHT)
+        if world.get_tile(agent_x, agent_y).is_walkable:
+            agents.append(Agent(agent_x, agent_y))
+            break
     ticks_count = 0
     try:
         while True:
