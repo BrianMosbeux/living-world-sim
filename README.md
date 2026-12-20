@@ -54,3 +54,7 @@ living-world-sim/
 
 - Add a player-controlled character able to move, harvest resources, and deposit into or take from the stockpile.
 - Observe how autonomous agents dynamically re-score needs and adapt to player-driven scarcity or abundance.
+
+### Others
+
+- Elevation and hydrology?

@@ -16,7 +16,7 @@ def main():
         agent_x = rng.randrange(WORLD_WIDTH)
         agent_y = rng.randrange(WORLD_HEIGHT)
         if world.get_tile(agent_x, agent_y).is_walkable:
-            agents.append(Agent(agent_x, agent_y))
+            agents.append(Agent(agent_x, agent_y, hunger=52, thirst=52))
             break
     ticks_count = 0
     try:
@@ -32,10 +32,16 @@ def main():
             #     print("".join([str(tile) for tile in row]))
             print("==" * WORLD_WIDTH)
             print(
+                f"Hunger: {agents[0].hunger} | "
+                f"Thirst: {agents[0].thirst} | "
+                f"Energy: {agents[0].energy} | "
+                f"Health: {agents[0].health}"
+            )
+            print(
                 f"Tick: {ticks_count} | "
                 f"Pos: {agents[0].pos} | "
+                f"Target: {agents[0].target_pos} | "
                 f"State: {agents[0].state.value} | "
-                f"Hunger: {agents[0].hunger}"
             )
             print("==" * WORLD_WIDTH)
             print(agents[0].path)

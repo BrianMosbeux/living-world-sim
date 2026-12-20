@@ -4,11 +4,11 @@ WORLD_HEIGHT: int = 20
 RESOURCES: dict[str, dict[str, int]] = {
     "berry": {
         "count": 7,  # starting number of berry bushes on the map
-        "amount": 5,  # number of berries per berry bush
-        "max_amount": 10,  # max number of berries per berry bush
+        "amount": 50,  # number of berries per berry bush
+        "max_amount": 100,  # max number of berries per berry bush
         "regen_interval": 25,  # number of tick before number of berries in bush increases by 1
     },
-    "tree": {"count": 14, "amount": 7, "max_amount": 14, "regen_interval": 50},
+    "tree": {"count": 14, "amount": 70, "max_amount": 140, "regen_interval": 50},
 }
 
 TERRAIN_MOVE_TICKS: dict[str, int] = {

@@ -19,6 +19,7 @@ class ResourceKind(Enum):
     TREE = "tree"
     STONE = "stone"
     FISH = "fish"
+    WATER = "water"
 
 
 @dataclass
@@ -83,6 +84,8 @@ class Tile:
                     return "b "
                 case ResourceKind.TREE:
                     return "t "
+                case ResourceKind.WATER:
+                    return "~ "
                 case _:
                     raise ValueError(
                         f"No representation available for resource type {self.resource.kind}"
@@ -142,7 +145,20 @@ class World:
             for dy in (-1, 0, 1):
                 for dx in (-1, 0, 1):
                     if self.in_bounds(cx + dx, cy + dy):
-                        self.get_tile(cx + dx, cy + dy).terrain = Terrain.WATER
+                        tile = self.get_tile(cx + dx, cy + dy)
+                        if tile.terrain == Terrain.WATER:
+                            continue
+                        tile.terrain = Terrain.WATER
+                        resource = Resource(
+                            kind=ResourceKind.WATER,
+                            x=tile.x,
+                            y=tile.y,
+                            amount=1000,
+                            max_amount=1000,
+                            regen_interval=1,
+                        )
+                        self.add_resource(resource)
+
         self.spawn_resources(
             kind=ResourceKind.BERRY,
             count=berry_count,

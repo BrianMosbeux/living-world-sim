@@ -7,6 +7,10 @@ def heuristic(a: tuple[int, int], b: tuple[int, int]) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
 
+def is_adjacent(a: tuple[int, int], b: tuple[int, int]) -> bool:
+    return heuristic(a, b) <= 1
+
+
 def greedy(
     world: World, origin: tuple[int, int], target: tuple[int, int]
 ) -> list[tuple[int, int]]:
@@ -17,14 +21,17 @@ def greedy(
     visited = set()
     path = []
     while current != target:
+        if world.get_tile(*target).terrain.value == "water" and is_adjacent(
+            current, target
+        ):
+            return path
         visited.add(current)
         neighbors = world.get_walkable_neighbors(current)
-        for i, n in enumerate(neighbors):
-            if n in visited:
-                neighbors.pop(i)
+        neighbors = [n for n in neighbors if not n in visited]
         if not neighbors:
             return []
         best_neighbor = min(neighbors, key=partial(heuristic, target))
         path.append(best_neighbor)
         current = best_neighbor
+
     return path
