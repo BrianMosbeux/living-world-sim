@@ -61,6 +61,7 @@ class Resource:
 class Tile:
     x: int
     y: int
+    z: int = 0  # elevation
     terrain: Terrain = Terrain.GRASS
     resource: Resource | None = None
 
