@@ -63,7 +63,6 @@ living-world-sim/
 
 ## Fixes
 
-- all resources should be gathered one tile away from target_location (is_adjacent())
 - weight in resource stack size before commiting
 - explore toward a random point rather than just next square
 - exploring could gather nearby resources

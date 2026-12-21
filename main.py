@@ -68,7 +68,7 @@ def main():
         # RENDER YOUR GAME HERE
 
         if not paused:
-            interval: float = 1.0 / BASE_TICK_PER_SECOND
+            interval: float = 1.0 / (BASE_TICK_PER_SECOND * speed)
             accumulator += dt
             while accumulator >= interval:
                 world.tick()
