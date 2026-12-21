@@ -3,7 +3,7 @@ from time import sleep
 
 import pygame
 
-from config import BASE_TICK_PER_SECOND, FPS, WORLD_HEIGHT, WORLD_WIDTH
+from config import BASE_TICK_PER_SECOND, FPS, NUM_AGENTS, WORLD_HEIGHT, WORLD_WIDTH
 from render import renderer
 from render.renderer import Renderer
 from sim.agent import Agent
@@ -30,7 +30,7 @@ def main():
 
     rng = random.Random()
 
-    agents = [spawn_agents(world, rng)]
+    agents = [spawn_agents(world, rng) for _ in range(NUM_AGENTS)]
     ticks_count = 0
 
     dt: float = 0.0
