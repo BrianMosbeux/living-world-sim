@@ -64,7 +64,5 @@ living-world-sim/
 ## Fixes
 
 - weight in resource stack size before commiting
-- explore toward a random point rather than just next square
 - exploring could gather nearby resources
 - add colision check to avoid having two agent in the same tile?
-- resource gatherer should check other gatherer target to ensure different target.

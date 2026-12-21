@@ -130,6 +130,10 @@ class Agent:
             State.SEEK_WOOD,
             State.SEEK_FOOD,
         )
+
+        if target_is_harvestable:
+            world.claim_resource(self.target_pos)
+
         need_path = (
             self.target_pos is not None
             and self.target_pos != self.pos
@@ -180,6 +184,7 @@ class Agent:
 
             case _:
                 return
+        world.release_resource(self.target_pos)
 
     def tick(self, world: World, ticks_count: int) -> None:
         if self.state == State.DEAD:

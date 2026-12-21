@@ -110,6 +110,7 @@ class World:
             [Tile(x, y) for x in range(width)] for y in range(height)
         ]
         self.resources: list[Resource] = []
+        self.claimed_resources: set[tuple[int, int]] = set()
         self.rng = random.Random(seed)
 
     def in_bounds(self, x, y) -> bool:
@@ -203,13 +204,24 @@ class World:
                 self.add_resource(resource)
                 resource_placed += 1
 
+    def claim_resource(self, pos: tuple[int, int]) -> None:
+        self.claimed_resources.add(pos)
+
+    def release_resource(self, pos: tuple[int, int] | None) -> None:
+        if pos is not None:
+            self.claimed_resources.discard(pos)
+
     def find_closest_resource(
         self, kind: ResourceKind, origin: tuple[int, int]
     ) -> Resource | None:
         ox, oy = origin
         candidates: list[Resource] = []
         for res in self.resources:
-            if res.kind == kind and not res.is_depleted:
+            if (
+                res.kind == kind
+                and not res.is_depleted
+                and res.pos not in self.claimed_resources
+            ):
                 candidates.append(res)
         if not candidates:
             return None
