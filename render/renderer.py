@@ -96,7 +96,7 @@ class Renderer:
 
     def _draw_agents(self, agents: list[Agent], selected_agent: Agent | None) -> None:
         for agent in agents:
-            # Optional: draw planned path for the selected agent
+            # draw planned path for the selected agent
             if agent is selected_agent and agent.path:
                 for px, py in agent.path:
                     p_center = (

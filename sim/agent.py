@@ -124,13 +124,15 @@ class Agent:
             case State.DEAD:
                 self.target_pos = None
 
+        target_is_harvestable: bool = self.state in (
+            State.SEEK_WATER,
+            State.SEEK_WOOD,
+            State.SEEK_FOOD,
+        )
         need_path = (
             self.target_pos is not None
             and self.target_pos != self.pos
-            and not (
-                self.state == State.SEEK_WATER
-                and is_adjacent(self.target_pos, self.pos)
-            )
+            and not (target_is_harvestable and is_adjacent(self.target_pos, self.pos))
         )
         if need_path:
             self.path = greedy(world, self.pos, self.target_pos)
@@ -166,6 +168,10 @@ class Agent:
                     and tile.resource.kind == ResourceKind.WATER
                 ):
                     self.thirst = min(self.thirst + tile.resource.harvest(20), 100)
+            case State.EXPLORE:
+                if tile.is_walkable:
+                    self.x, self.y = self.target_pos
+
             case _:
                 return
 

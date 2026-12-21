@@ -55,6 +55,17 @@ living-world-sim/
 - Add a player-controlled character able to move, harvest resources, and deposit into or take from the stockpile.
 - Observe how autonomous agents dynamically re-score needs and adapt to player-driven scarcity or abundance.
 
-### Others
+### Bonus
 
 - Elevation and hydrology?
+- dikstra and A\* pathfinding
+- smooth movement with agent moving on terrain no per tile
+
+## Fixes
+
+- all resources should be gathered one tile away from target_location (is_adjacent())
+- weight in resource stack size before commiting
+- explore toward a random point rather than just next square
+- exploring could gather nearby resources
+- add colision check to avoid having two agent in the same tile?
+- resource gatherer should check other gatherer target to ensure different target.

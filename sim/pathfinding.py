@@ -12,7 +12,10 @@ def is_adjacent(a: tuple[int, int], b: tuple[int, int]) -> bool:
 
 
 def greedy(
-    world: World, origin: tuple[int, int], target: tuple[int, int]
+    world: World,
+    origin: tuple[int, int],
+    target: tuple[int, int],
+    allow_partial: bool = False,
 ) -> list[tuple[int, int]]:
 
     if origin == target:
@@ -21,15 +24,13 @@ def greedy(
     visited = set()
     path = []
     while current != target:
-        if world.get_tile(*target).terrain.value == "water" and is_adjacent(
-            current, target
-        ):
+        if is_adjacent(current, target):
             return path
         visited.add(current)
         neighbors = world.get_walkable_neighbors(current)
         neighbors = [n for n in neighbors if not n in visited]
         if not neighbors:
-            return []
+            return path if allow_partial else []
         best_neighbor = min(neighbors, key=partial(heuristic, target))
         path.append(best_neighbor)
         current = best_neighbor
