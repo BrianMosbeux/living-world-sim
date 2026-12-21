@@ -119,8 +119,9 @@ class Agent:
             case State.SEEK_REST:
                 self.target_pos = self.pos  # rest in place for now
             case State.EXPLORE:
-                neighbors = world.get_walkable_neighbors(self.pos)
-                self.target_pos = world.rng.choice(neighbors) if neighbors else None
+                tx = world.rng.randrange(world.width)
+                ty = world.rng.randrange(world.height)
+                self.target_pos = (tx, ty)
             case State.DEAD:
                 self.target_pos = None
 
@@ -171,6 +172,11 @@ class Agent:
             case State.EXPLORE:
                 if tile.is_walkable:
                     self.x, self.y = self.target_pos
+
+            case State.SEEK_REST:
+                self.energy += 5
+                self.hunger -= 1
+                self.thirst -= 1
 
             case _:
                 return
