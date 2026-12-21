@@ -1,57 +1,87 @@
-import os
 import random
 from time import sleep
 
-from config import WORLD_HEIGHT, WORLD_WIDTH
+import pygame
+
+from config import BASE_TICK_PER_SECOND, FPS, WORLD_HEIGHT, WORLD_WIDTH
+from render import renderer
+from render.renderer import Renderer
 from sim.agent import Agent
 from sim.world import World
 
 
+def spawn_agents(world: World, rng: random.Random):
+    while True:
+        agent_x = rng.randrange(world.width)
+        agent_y = rng.randrange(world.height)
+        if world.get_tile(agent_x, agent_y).is_walkable:
+            return Agent(agent_x, agent_y, hunger=52, thirst=52)
+
+
 def main():
+    pygame.init()
+    clock = pygame.time.Clock()
+    running = True
+
     world = World(WORLD_WIDTH, WORLD_HEIGHT)
     world.populate()
+
+    renderer = Renderer(world)
+
     rng = random.Random()
-    agents = []
-    while True:
-        agent_x = rng.randrange(WORLD_WIDTH)
-        agent_y = rng.randrange(WORLD_HEIGHT)
-        if world.get_tile(agent_x, agent_y).is_walkable:
-            agents.append(Agent(agent_x, agent_y, hunger=52, thirst=52))
-            break
+
+    agents = [spawn_agents(world, rng)]
     ticks_count = 0
-    try:
-        while True:
-            os.system("clear")
-            agent_positions = {agent.pos: "@ " for agent in agents}
-            for y, row in enumerate(world.grid):
-                line = "".join(
-                    agent_positions.get((x, y), str(tile)) for x, tile in enumerate(row)
-                )
-                print(line)
-            # for row in world.grid:
-            #     print("".join([str(tile) for tile in row]))
-            print("==" * WORLD_WIDTH)
-            print(
-                f"Hunger: {agents[0].hunger} | "
-                f"Thirst: {agents[0].thirst} | "
-                f"Energy: {agents[0].energy} | "
-                f"Health: {agents[0].health}"
-            )
-            print(
-                f"Tick: {ticks_count} | "
-                f"Pos: {agents[0].pos} | "
-                f"Target: {agents[0].target_pos} | "
-                f"State: {agents[0].state.value} | "
-            )
-            print("==" * WORLD_WIDTH)
-            print(agents[0].path)
-            world.tick()
-            for agent in agents:
-                agent.tick(world, ticks_count)
-            ticks_count += 1
-            sleep(0.5)
-    except KeyboardInterrupt:
-        print("\nSimulation Stopped")
+
+    dt: float = 0.0
+    accumulator: float = 0.0
+    speed: int = 1
+    paused: bool = False
+    selected_agent: Agent | None = None
+
+    while running:
+        # limits FPS to 60
+        # dt is delta time in seconds since last frame, used for framerate-
+        # independent physics.
+        dt = clock.tick(FPS) / 1000
+        # poll for events
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                running = False
+
+            elif event.type == pygame.KEYDOWN:
+                if event.key == pygame.K_SPACE:
+                    paused = not paused
+                elif event.key == pygame.K_1:
+                    speed, paused = 1, False
+                elif event.key == pygame.K_2:
+                    speed, paused = 5, False
+                elif event.key == pygame.K_3:
+                    speed, paused = 20, False
+            elif event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
+                grid_pos = renderer.screen_to_grid(event.pos)
+                if grid_pos is not None:
+                    selected_agent = next(
+                        (a for a in agents if a.pos == grid_pos), None
+                    )
+
+        # RENDER YOUR GAME HERE
+
+        if not paused:
+            interval: float = 1.0 / BASE_TICK_PER_SECOND
+            accumulator += dt
+            while accumulator >= interval:
+                world.tick()
+                for agent in agents:
+                    agent.tick(world, ticks_count)
+
+                ticks_count += 1
+                accumulator -= interval
+
+        # fill the screen and wipe away anything from last frame
+        renderer.draw(world, agents, ticks_count, speed, paused, selected_agent)
+
+    pygame.quit()
 
 
 if __name__ == "__main__":

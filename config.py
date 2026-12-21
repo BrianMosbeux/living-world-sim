@@ -1,5 +1,17 @@
+GAME_TITLE: str = "Living World Sim"
 WORLD_WIDTH: int = 20
 WORLD_HEIGHT: int = 20
+FPS: int = 60
+BASE_TICK_PER_SECOND: int = 2
+TILE_SIZE = 32
+HUD_WIDTH = 260
+
+BG_HUD = (28, 30, 36)
+TEXT_PRIMARY = (242, 242, 242)
+TEXT_MUTED = (182, 182, 182)
+AGENT_COLOR = (245, 210, 74)
+DEAD_COLOR = (110, 110, 110)
+HIGHLIGHT_COLOR = (255, 255, 255)
 
 RESOURCES: dict[str, dict[str, int]] = {
     "berry": {
