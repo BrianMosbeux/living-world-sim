@@ -6,7 +6,7 @@ from sim.world import ResourceKind, World
 
 
 class Activity(Enum):
-    IDLE = "explore"
+    IDLE = "idle"
     SEEK_WATER = "seek_water"
     SEEK_FOOD = "seek_food"
     SEEK_WOOD = "chop_wood"
