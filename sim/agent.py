@@ -177,6 +177,15 @@ class Agent:
                     tile.resource is not None
                     and tile.resource.kind == ResourceKind.BERRY
                 ):
+                    harvested = tile.resource.harvest(20)
+                    needed = 100 - self.hunger
+                    if harvested > needed:
+                        self.hunger = 100
+                        if self.inventory.get(tile.resource.kind, None):
+                            self.inventory[tile.resource.kind] += harvested - needed
+                        else:
+                            self.inventory[tile.resource.kind] = harvested - needed
+
                     self.hunger = min(self.hunger + tile.resource.harvest(20), 100)
             case Activity.SEEK_WATER:
                 if (

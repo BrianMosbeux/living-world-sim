@@ -154,3 +154,6 @@ class Renderer:
         line(f"Hunger: {selected_agent.hunger}/100", small=True)
         line(f"Thirst: {selected_agent.thirst}/100", small=True)
         line(f"Enery: {selected_agent.energy}/100", small=True)
+        line(f"Invetory:", small=True)
+        for key in selected_agent.inventory:
+            line(f" - {key.value}: {selected_agent.inventory[key]}", small=True)

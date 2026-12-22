@@ -5,7 +5,7 @@ FPS: int = 60
 BASE_TICK_PER_SECOND: int = 2
 TILE_SIZE = 32
 HUD_WIDTH = 260
-NUM_AGENTS = 3
+NUM_AGENTS = 1
 HYSTERESIS_BONUS: float = 0.2  # propency to persue the same activity as before
 
 BG_HUD = (28, 30, 36)
