@@ -46,7 +46,7 @@ class Resource:
             return
         self.ticks_since_regen += 1
         if self.ticks_since_regen >= self.regen_interval:
-            self.amount += max(
+            self.amount = max(
                 self.amount + RESOURCES[self.kind.value]["increase_amount"],
                 RESOURCES[self.kind.value]["max_amount"],
             )
