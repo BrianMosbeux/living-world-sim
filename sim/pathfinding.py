@@ -18,7 +18,7 @@ def greedy(
     allow_partial: bool = False,
 ) -> list[tuple[int, int]]:
 
-    if origin == target:
+    if is_adjacent(origin, target):
         return []
     current = origin
     visited = set()
