@@ -46,7 +46,10 @@ class Resource:
             return
         self.ticks_since_regen += 1
         if self.ticks_since_regen >= self.regen_interval:
-            self.amount += 1
+            self.amount += max(
+                self.amount + RESOURCES[self.kind.value]["increase_amount"],
+                RESOURCES[self.kind.value]["max_amount"],
+            )
             self.ticks_since_regen = 0
 
     def harvest(self, quantity: int = 1) -> int:
@@ -135,7 +138,7 @@ class World:
 
     def populate(
         self,
-        water_patches: int = 3,
+        water_patches: int = RESOURCES["water"]["count"],
         berry_count: int = RESOURCES["berry"]["count"],
         tree_count: int = RESOURCES["tree"]["count"],
     ) -> None:
@@ -154,9 +157,9 @@ class World:
                             kind=ResourceKind.WATER,
                             x=tile.x,
                             y=tile.y,
-                            amount=1000,
-                            max_amount=1000,
-                            regen_interval=1,
+                            amount=RESOURCES["water"]["amount"],
+                            max_amount=RESOURCES["water"]["max_amount"],
+                            regen_interval=RESOURCES["water"]["regen_interval"],
                         )
                         self.add_resource(resource)
 

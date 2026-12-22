@@ -20,9 +20,23 @@ RESOURCES: dict[str, dict[str, int]] = {
         "count": 7,  # starting number of berry bushes on the map
         "amount": 50,  # number of berries per berry bush
         "max_amount": 100,  # max number of berries per berry bush
-        "regen_interval": 25,  # number of tick before number of berries in bush increases by 1
+        "increase_amount": 20,
+        "regen_interval": 25,  # number of tick before number of berries in bush increases by increase_amount
     },
-    "tree": {"count": 14, "amount": 70, "max_amount": 140, "regen_interval": 50},
+    "tree": {
+        "count": 14,
+        "amount": 70,
+        "max_amount": 140,
+        "increase_amount": 20,
+        "regen_interval": 50,
+    },
+    "water": {
+        "count": 3,
+        "amount": 1000,
+        "max_amount": 2000,
+        "increase_amount": 100,
+        "regen_interval": 25,
+    },
 }
 
 TERRAIN_MOVE_TICKS: dict[str, int] = {
