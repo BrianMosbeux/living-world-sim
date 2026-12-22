@@ -10,7 +10,7 @@ from config import (
     TEXT_PRIMARY,
     TILE_SIZE,
 )
-from sim.agent import Agent, State
+from sim.agent import Activity, Agent
 from sim.world import ResourceKind, Terrain, World
 
 TERRAIN_COLORS: dict[Terrain, tuple[int, int, int]] = {
@@ -28,10 +28,6 @@ RESOURCE_COLORS: dict[ResourceKind, tuple[int, int, int]] = {
     ResourceKind.STONE: (150, 150, 158),
     ResourceKind.FISH: (110, 190, 230),
     ResourceKind.WATER: (62, 128, 196),
-}
-
-AGENT_COLORS: dict[State, tuple[int, int, int]] = {
-    State.DEAD: (110, 110, 110),
 }
 
 
@@ -107,7 +103,7 @@ class Renderer:
 
             cx = agent.x * TILE_SIZE + TILE_SIZE // 2
             cy = agent.y * TILE_SIZE + TILE_SIZE // 2
-            color = AGENT_COLORS.get(agent.state, AGENT_COLOR)
+            color = AGENT_COLOR if agent.is_alive else (110, 110, 110)
             pygame.draw.circle(self.screen, color, (cx, cy), TILE_SIZE // 3)
 
             if agent is selected_agent:
@@ -150,7 +146,7 @@ class Renderer:
             return
 
         line("Selected Agent")
-        line(f"State:  {selected_agent.state.value}", small=True)
+        line(f"Activity:  {selected_agent.activity.value}", small=True)
         line(f"Pos:    {selected_agent.pos}", small=True)
         line(f"Target: {selected_agent.target_pos}", small=True)
         y += 8
