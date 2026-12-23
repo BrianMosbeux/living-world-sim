@@ -179,14 +179,15 @@ class Agent:
                 ):
                     harvested = tile.resource.harvest(20)
                     needed = 100 - self.hunger
+
                     if harvested > needed:
-                        self.hunger = 100
+                        self.hunger += needed
                         kind = tile.resource.kind
                         self.inventory[kind] = (
                             self.inventory.get(kind, 0) + harvested - needed
                         )
-
-                    self.hunger += harvested
+                    else:
+                        self.hunger += harvested
             case Activity.SEEK_WATER:
                 if (
                     tile.resource is not None
