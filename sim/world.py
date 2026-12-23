@@ -57,9 +57,6 @@ class Resource:
         self.amount -= taken
         return taken
 
-    def __repr__(self) -> str:
-        return f"Resource({self.kind.value}, {self.amount}, {self.ticks_since_regen})"
-
 
 @dataclass
 class Tile:
@@ -79,30 +76,6 @@ class Tile:
         if self.resource and not self.resource.is_depleted:
             cost += RESOURCE_MOVE_PENALTY.get(self.resource.kind.value, 0)
         return cost
-
-    def __repr__(self) -> str:
-        if self.resource and not self.resource.is_depleted:
-            match self.resource.kind:
-                case ResourceKind.BERRY:
-                    return "b "
-                case ResourceKind.TREE:
-                    return "t "
-                case ResourceKind.WATER:
-                    return "~ "
-                case _:
-                    raise ValueError(
-                        f"No representation available for resource type {self.resource.kind}"
-                    )
-
-        match self.terrain:
-            case Terrain.WATER:
-                return "~ "
-            case Terrain.GRASS:
-                return ". "
-            case _:
-                raise ValueError(
-                    f"No representation available for terrain type {self.terrain}"
-                )
 
 
 class World:
