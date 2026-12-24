@@ -58,8 +58,10 @@ living-world-sim/
 ### Bonus
 
 - Elevation and hydrology?
-- dikstra and A\* pathfinding
+- dikstra or A\* pathfinding?
 - smooth movement with agent moving on terrain no per tile
+- day night cicle (24H = 100 world ticks?)
+- season cicle (1 year = 10H of gameplay?) -> probably way too long.
 
 ## Fixes
 

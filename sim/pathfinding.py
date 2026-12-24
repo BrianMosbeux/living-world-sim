@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from functools import partial
 
 from sim.world import World
@@ -5,6 +6,16 @@ from sim.world import World
 
 def heuristic(a: tuple[int, int], b: tuple[int, int]) -> int:
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+def find_closest(
+    origin: tuple[int, int],
+    candidates: Iterable[tuple[int, int] | None],
+) -> tuple[int, int] | None:
+    valid = [pos for pos in candidates if pos is not None]
+    if not valid:
+        return None
+    return min(valid, key=lambda pos: heuristic(origin, pos))
 
 
 def is_adjacent(a: tuple[int, int], b: tuple[int, int]) -> bool:

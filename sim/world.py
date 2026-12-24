@@ -12,6 +12,7 @@ class Terrain(Enum):
     DESERT = "desert"
     MOUNTAIN = "mountain"
     WATER = "water"
+    STOCKPILE = "stockpile"
 
 
 class ResourceKind(Enum):
@@ -59,12 +60,39 @@ class Resource:
 
 
 @dataclass
+class Stockpile:
+    x: int
+    y: int
+    storage: dict[ResourceKind, int]
+
+    @property
+    def pos(self) -> tuple[int, int]:
+        return (self.x, self.y)
+
+    def deposit(self, kind: ResourceKind, amount: int) -> None:
+        if amount <= 0:
+            return
+        self.storage[kind] = self.storage.get(kind, 0) + amount
+
+    def withdraw(self, kind: ResourceKind, amount: int) -> int:
+        available = self.storage.get(kind, 0)
+        taken = min(available, amount)
+        if taken > 0:
+            self.storage[kind] -= taken
+        return taken
+
+    def total_items(self) -> int:
+        return sum(self.storage.values())
+
+
+@dataclass
 class Tile:
     x: int
     y: int
     z: int = 0  # elevation
     terrain: Terrain = Terrain.GRASS
     resource: Resource | None = None
+    stockpile: Stockpile | None = None
 
     @property
     def is_walkable(self) -> bool:
@@ -88,6 +116,7 @@ class World:
         self.resources: list[Resource] = []
         self.claimed_resources: set[tuple[int, int]] = set()
         self.rng = random.Random(seed)
+        self.stockpiles: list[Stockpile] = []
 
     def in_bounds(self, x, y) -> bool:
         return 0 <= x < self.width and 0 <= y < self.height
@@ -109,13 +138,7 @@ class World:
         tile.resource = resource
         self.resources.append(resource)
 
-    def populate(
-        self,
-        water_patches: int = RESOURCES["water"]["count"],
-        berry_count: int = RESOURCES["berry"]["count"],
-        tree_count: int = RESOURCES["tree"]["count"],
-    ) -> None:
-        # add water patches
+    def spawn_water_patches(self, water_patches: int):
         for _ in range(water_patches):
             cx = self.rng.randrange(self.width)
             cy = self.rng.randrange(self.height)
@@ -136,6 +159,34 @@ class World:
                         )
                         self.add_resource(resource)
 
+    def spawn_stockpile(self):
+        buffer_x = self.width // 3
+        buffer_y = self.height // 3
+
+        attempts: int = 0
+        while True:
+            attempts += 1
+            cx = self.rng.randrange(buffer_x, self.width - buffer_x)
+            cy = self.rng.randrange(buffer_y, self.height - buffer_y)
+            tile = self.get_tile(cx, cy)
+            free_tile = not (tile.resource or tile.stockpile) and tile.is_walkable
+            if free_tile:
+                tile.terrain = Terrain.STOCKPILE
+                tile.stockpile = Stockpile(cx, cy, {})
+                self.stockpiles.append(tile.stockpile)
+                break
+            if attempts >= 50:
+                raise RuntimeError("We tried to place the stockpile too many times")
+
+    def populate(
+        self,
+        water_patches: int = RESOURCES["water"]["count"],
+        berry_count: int = RESOURCES["berry"]["count"],
+        tree_count: int = RESOURCES["tree"]["count"],
+    ) -> None:
+        # add water patches
+        self.spawn_water_patches(water_patches)
+
         self.spawn_resources(
             kind=ResourceKind.BERRY,
             count=berry_count,
@@ -150,6 +201,7 @@ class World:
             max_amount=RESOURCES["tree"]["max_amount"],
             regen_interval=RESOURCES["tree"]["regen_interval"],
         )
+        self.spawn_stockpile()
 
     def spawn_resources(
         self,
@@ -188,7 +240,7 @@ class World:
             self.claimed_resources.discard(pos)
 
     def find_closest_resource(
-        self, kind: ResourceKind, origin: tuple[int, int]
+        self, origin: tuple[int, int], kind: ResourceKind
     ) -> Resource | None:
         ox, oy = origin
         candidates: list[Resource] = []
@@ -199,6 +251,18 @@ class World:
                 and res.pos not in self.claimed_resources
             ):
                 candidates.append(res)
+        if not candidates:
+            return None
+        return min(candidates, key=lambda t: abs(t.x - ox) + abs(t.y - oy))
+
+    def find_closest_stockpile(
+        self, origin: tuple[int, int], kind: ResourceKind | None = None
+    ) -> Stockpile | None:
+        ox, oy = origin
+        candidates: list[Stockpile] = []
+        for s in self.stockpiles:
+            if kind is None or s.storage.get(kind, 0) > 0:
+                candidates.append(s)
         if not candidates:
             return None
         return min(candidates, key=lambda t: abs(t.x - ox) + abs(t.y - oy))

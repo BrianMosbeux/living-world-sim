@@ -60,7 +60,7 @@ class Renderer:
     ) -> None:
         self._draw_world(world)
         self._draw_agents(agents, selected_agent)
-        self._draw_hud(ticks_count, speed, paused, selected_agent)
+        self._draw_hud(ticks_count, speed, paused, selected_agent, world)
         # flip() the display to put your work on screen
         pygame.display.flip()
 
@@ -117,6 +117,7 @@ class Renderer:
         speed: int,
         paused: bool,
         selected_agent: Agent | None,
+        world: World,
     ) -> None:
         hud_rect = pygame.Rect(self.map_px_w, 0, HUD_WIDTH, self.map_px_h)
         pygame.draw.rect(self.screen, BG_HUD, hud_rect)
@@ -143,17 +144,27 @@ class Renderer:
 
         if selected_agent is None:
             line("No agent selected", TEXT_MUTED)
-            return
 
-        line("Selected Agent")
-        line(f"Activity:  {selected_agent.activity.value}", small=True)
-        line(f"Pos:    {selected_agent.pos}", small=True)
-        line(f"Target: {selected_agent.target_pos}", small=True)
-        y += 8
-        line(f"Health: {selected_agent.health}/100", small=True)
-        line(f"Hunger: {selected_agent.hunger}/100", small=True)
-        line(f"Thirst: {selected_agent.thirst}/100", small=True)
-        line(f"Enery: {selected_agent.energy}/100", small=True)
-        line(f"Invetory:", small=True)
-        for key in selected_agent.inventory:
-            line(f" - {key.value}: {selected_agent.inventory[key]}", small=True)
+        else:
+            line("Selected Agent")
+            line(f"Activity:  {selected_agent.activity.value}", small=True)
+            line(f"Pos:    {selected_agent.pos}", small=True)
+            line(f"Target: {selected_agent.target_pos}", small=True)
+            y += 8
+            line(f"Health: {selected_agent.health}/100", small=True)
+            line(f"Hunger: {selected_agent.hunger}/100", small=True)
+            line(f"Thirst: {selected_agent.thirst}/100", small=True)
+            line(f"Enery: {selected_agent.energy}/100", small=True)
+            line(f"Invetory:", small=True)
+            for key in selected_agent.inventory:
+                line(f" - {key.value}: {selected_agent.inventory[key]}", small=True)
+
+        y += 16
+        line("Stockpile")
+        line(
+            f"Berries: {world.stockpiles[0].storage.get(ResourceKind.BERRY, 0)}",
+            small=True,
+        )
+        line(
+            f"Wood: {world.stockpiles[0].storage.get(ResourceKind.TREE, 0)}", small=True
+        )
