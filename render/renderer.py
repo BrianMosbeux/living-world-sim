@@ -20,6 +20,7 @@ TERRAIN_COLORS: dict[Terrain, tuple[int, int, int]] = {
     Terrain.DESERT: (214, 192, 126),
     Terrain.MOUNTAIN: (120, 120, 126),
     Terrain.WATER: (62, 128, 196),
+    Terrain.STOCKPILE: (168, 126, 72),
 }
 
 RESOURCE_COLORS: dict[ResourceKind, tuple[int, int, int]] = {
@@ -154,17 +155,26 @@ class Renderer:
             line(f"Health: {selected_agent.health}/100", small=True)
             line(f"Hunger: {selected_agent.hunger}/100", small=True)
             line(f"Thirst: {selected_agent.thirst}/100", small=True)
-            line(f"Enery: {selected_agent.energy}/100", small=True)
-            line(f"Invetory:", small=True)
+            line(f"Energy: {selected_agent.energy}/100", small=True)
+            line(f"Inventory:", small=True)
             for key in selected_agent.inventory:
                 line(f" - {key.value}: {selected_agent.inventory[key]}", small=True)
+            y += 6
+            line("Top Scores:", small=True)
+            scores = selected_agent.activity_score(world)
+            for act, val in sorted(
+                scores.items(), key=lambda item: item[1], reverse=True
+            )[:3]:
+                line(f" {act.value}: {val:.2f}", TEXT_MUTED, small=True)
 
-        y += 16
-        line("Stockpile")
-        line(
-            f"Berries: {world.stockpiles[0].storage.get(ResourceKind.BERRY, 0)}",
-            small=True,
-        )
-        line(
-            f"Wood: {world.stockpiles[0].storage.get(ResourceKind.TREE, 0)}", small=True
-        )
+        if world.stockpiles:
+            y += 16
+            line("Stockpile")
+            line(
+                f"Berries: {world.stockpiles[0].storage.get(ResourceKind.BERRY, 0)}",
+                small=True,
+            )
+            line(
+                f"Wood: {world.stockpiles[0].storage.get(ResourceKind.TREE, 0)}",
+                small=True,
+            )
