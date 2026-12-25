@@ -6,7 +6,7 @@ from config import BASE_TICK_PER_SECOND, FPS, NUM_AGENTS, WORLD_HEIGHT, WORLD_WI
 from render import renderer
 from render.renderer import Renderer
 from sim.agent import Agent
-from sim.world import World
+from sim.world import Stockpile, World
 
 
 def spawn_agents(world: World, rng: random.Random):
@@ -37,6 +37,7 @@ def main():
     speed: int = 1
     paused: bool = False
     selected_agent: Agent | None = None
+    selected_stockpile: Stockpile | None = None
 
     while running:
         # limits FPS to 60
@@ -63,6 +64,9 @@ def main():
                     selected_agent = next(
                         (a for a in agents if a.pos == grid_pos), None
                     )
+                    selected_stockpile = next(
+                        (s for s in world.stockpiles if s.pos == grid_pos), None
+                    )
 
         # RENDER YOUR GAME HERE
 
@@ -78,7 +82,15 @@ def main():
                 accumulator -= interval
 
         # fill the screen and wipe away anything from last frame
-        renderer.draw(world, agents, ticks_count, speed, paused, selected_agent)
+        renderer.draw(
+            world,
+            agents,
+            ticks_count,
+            speed,
+            paused,
+            selected_agent,
+            selected_stockpile,
+        )
 
     pygame.quit()
 

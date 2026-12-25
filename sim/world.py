@@ -12,7 +12,6 @@ class Terrain(Enum):
     DESERT = "desert"
     MOUNTAIN = "mountain"
     WATER = "water"
-    STOCKPILE = "stockpile"
 
 
 class ResourceKind(Enum):
@@ -59,15 +58,25 @@ class Resource:
         return taken
 
 
-@dataclass
 class Stockpile:
-    x: int
-    y: int
-    storage: dict[ResourceKind, int]
+    def __init__(
+        self,
+        x,
+        y,
+        initial_storage: dict[ResourceKind, int] | None = None,
+        path: list[tuple[int, int]] | None = None,
+    ) -> None:
+        self.x = x
+        self.y = y
+        self.storage = initial_storage if initial_storage else {}
+        self.path = path if path else []
 
     @property
     def pos(self) -> tuple[int, int]:
         return (self.x, self.y)
+
+    def count(self, kind: ResourceKind):
+        return self.storage.get(kind, 0)
 
     def deposit(self, kind: ResourceKind, amount: int) -> None:
         if amount <= 0:
@@ -79,10 +88,15 @@ class Stockpile:
         taken = min(available, amount)
         if taken > 0:
             self.storage[kind] -= taken
+            if self.storage[kind] == 0:
+                del self.storage[kind]
         return taken
 
     def total_items(self) -> int:
         return sum(self.storage.values())
+
+    def __repr__(self) -> str:
+        return f"Stockpile(pos={self.pos}, storage={self.storage})"
 
 
 @dataclass
@@ -171,8 +185,7 @@ class World:
             tile = self.get_tile(cx, cy)
             free_tile = not (tile.resource or tile.stockpile) and tile.is_walkable
             if free_tile:
-                tile.terrain = Terrain.STOCKPILE
-                tile.stockpile = Stockpile(cx, cy, {})
+                tile.stockpile = Stockpile(cx, cy)
                 self.stockpiles.append(tile.stockpile)
                 break
             if attempts >= 50:
